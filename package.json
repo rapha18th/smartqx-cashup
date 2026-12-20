@@ -1,0 +1,16 @@
+{
+  "name": "smartqx-cashup",
+  "version": "1.0.0",
+  "description": "Smart-Qx Cashup: WhatsApp-ready cash-up assistant for small traders in Southern Africa.",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test",
+    "live": "node scripts/live-check.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "MIT"
+}

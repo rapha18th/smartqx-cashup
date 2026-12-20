@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart-Qx Cashup</title>
+<style>
+  :root {
+    --navy: #0b2545;
+    --navy-soft: #13315c;
+    --ink: #1c2b3a;
+    --muted: #5c6b7a;
+    --line: #dde4ea;
+    --bg: #f6f8fa;
+    --card: #ffffff;
+    --green: #1a7f4b;
+    --green-bg: #e6f4ec;
+    --amber: #b26a00;
+    --amber-bg: #fdf1df;
+    --blue: #175fbf;
+    --blue-bg: #e7f0fd;
+    --chip-sale: #e7f0fd; --chip-sale-t: #175fbf;
+    --chip-expense: #fdecec; --chip-expense-t: #b3261e;
+    --chip-stock_purchase: #e6f4ec; --chip-stock_purchase-t: #1a7f4b;
+    --chip-credit_given: #fdf1df; --chip-credit_given-t: #b26a00;
+    --chip-credit_repaid: #e6f4ec; --chip-credit_repaid-t: #1a7f4b;
+    --chip-cash_in: #eef0f6; --chip-cash_in-t: #0b2545;
+    --chip-cash_out: #eef0f6; --chip-cash_out-t: #0b2545;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 16px; line-height: 1.45;
+  }
+  header {
+    background: var(--navy); color: #fff; padding: 18px 20px;
+  }
+  header .wrap { max-width: 860px; margin: 0 auto; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  header h1 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: .2px; }
+  header p { margin: 0; color: #b8c7d9; font-size: 13px; }
+  main { max-width: 860px; margin: 0 auto; padding: 20px 16px 60px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+  label { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: .4px; }
+  textarea {
+    width: 100%; min-height: 150px; padding: 12px; font-size: 16px; line-height: 1.5;
+    border: 1px solid var(--line); border-radius: 8px; resize: vertical; font-family: inherit; color: var(--ink);
+  }
+  textarea:focus { outline: 2px solid var(--navy); outline-offset: 1px; }
+  .samples { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
+  .samples button {
+    font-size: 13px; padding: 6px 12px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--line); background: #fff; color: var(--navy); font-weight: 600;
+  }
+  .samples button:hover { border-color: var(--navy); }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
+  .row > div { flex: 1 1 160px; }
+  input[type="number"] {
+    width: 100%; padding: 10px; font-size: 16px; border: 1px solid var(--line); border-radius: 8px;
+  }
+  .actions { display: flex; align-items: center; gap: 12px; margin-top: 16px; flex-wrap: wrap; }
+  #cashupBtn {
+    background: var(--navy); color: #fff; border: 0; border-radius: 8px;
+    padding: 12px 26px; font-size: 17px; font-weight: 700; cursor: pointer;
+  }
+  #cashupBtn:disabled { opacity: .55; cursor: wait; }
+  .modeToggle { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .modeToggle button {
+    border: 0; background: #fff; color: var(--muted); font-size: 13px; font-weight: 600;
+    padding: 7px 12px; cursor: pointer;
+  }
+  .modeToggle button.active { background: var(--navy); color: #fff; }
+  .hint { color: var(--muted); font-size: 13px; }
+  .badge {
+    display: none; background: var(--green-bg); color: var(--green); font-weight: 600;
+    font-size: 13px; padding: 4px 10px; border-radius: 999px;
+  }
+  #result { display: none; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { text-align: left; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .4px; }
+  th, td { padding: 8px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  td.src { color: var(--muted); font-style: italic; max-width: 220px; }
+  .chip { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+  .chip.sale { background: var(--chip-sale); color: var(--chip-sale-t); }
+  .chip.expense { background: var(--chip-expense); color: var(--chip-expense-t); }
+  .chip.stock_purchase { background: var(--chip-stock_purchase); color: var(--chip-stock_purchase-t); }
+  .chip.credit_given { background: var(--chip-credit_given); color: var(--chip-credit_given-t); }
+  .chip.credit_repaid { background: var(--chip-credit_repaid); color: var(--chip-credit_repaid-t); }
+  .chip.cash_in, .chip.cash_out { background: var(--chip-cash_in); color: var(--chip-cash_in-t); }
+  .chip.split { background: var(--blue-bg); color: var(--blue); }
+  .totals { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  .tcard { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+  .tcard .k { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .4px; }
+  .tcard .v { font-size: 18px; font-weight: 700; margin-top: 2px; }
+  #varianceCard { text-align: center; padding: 20px; border-radius: 10px; border: 1px solid var(--line); }
+  #varianceCard .big { font-size: 34px; font-weight: 800; }
+  #varianceCard .lbl { font-size: 13px; text-transform: uppercase; letter-spacing: .6px; font-weight: 700; }
+  #varianceCard.balanced { background: var(--green-bg); color: var(--green); }
+  #varianceCard.short { background: var(--amber-bg); color: var(--amber); }
+  #varianceCard.over { background: var(--blue-bg); color: var(--blue); }
+  #summaryBox {
+    white-space: pre-wrap; font-size: 14px; background: #eefdfa;
+    border: 1px dashed #b7e5d2; border-radius: 8px; padding: 14px; font-family: inherit;
+  }
+  .flags { margin: 0; padding-left: 18px; color: var(--amber); font-size: 14px; }
+  .copyRow { display: flex; justify-content: flex-end; margin-bottom: 8px; }
+  #copyBtn { background: var(--navy); color: #fff; border: 0; border-radius: 6px; padding: 8px 16px; font-weight: 600; cursor: pointer; font-size: 14px; }
+  .error { background: var(--chip-expense); color: var(--chip-expense-t); padding: 12px; border-radius: 8px; display: none; }
+  @media (max-width: 600px) {
+    td.src, th.src { display: none; }
+    #varianceCard .big { font-size: 28px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Smart-Qx Cashup</h1>
+    <p>Type your day in your own words. Get a clean cash-up in about two seconds.</p>
+  </div>
+</header>
+<main>
+  <section class="card">
+    <label for="text">Your day</label>
+    <textarea id="text" placeholder="e.g. Opened with R300 float. Sold 14 loaves bread at R22... Counted R1046 in the till."></textarea>
+    <div class="samples">
+      <button data-sample="0">English tuckshop</button>
+      <button data-sample="1">isiZulu broiler seller (Inanda)</button>
+      <button data-sample="2">chiShona market stall (Harare)</button>
+    </div>
+    <div class="row">
+      <div>
+        <label for="float">Opening float (optional)</label>
+        <input type="number" id="float" min="0" step="0.01" placeholder="e.g. 300">
+      </div>
+      <div>
+        <label for="counted">Counted cash (optional)</label>
+        <input type="number" id="counted" min="0" step="0.01" placeholder="e.g. 1046">
+      </div>
+    </div>
+    <div class="actions">
+      <button id="cashupBtn">Cash up</button>
+      <div class="modeToggle" id="modeToggle" role="group" aria-label="Speed mode">
+        <button type="button" data-mode="fast" class="active">Fast</button>
+        <button type="button" data-mode="careful">Careful</button>
+      </div>
+      <span class="badge" id="latency"></span>
+      <span class="hint">Ctrl+Enter also cashes up</span>
+    </div>
+    <div class="error" id="error"></div>
+  </section>
+
+  <section id="result">
+    <div class="card">
+      <label>Lines</label>
+      <table>
+        <thead>
+          <tr><th>Kind</th><th>Item</th><th>Qty</th><th>Unit</th><th>Amount</th><th>Method</th><th>Who</th><th class="src">From your words</th></tr>
+        </thead>
+        <tbody id="linesBody"></tbody>
+      </table>
+    </div>
+    <div class="card">
+      <label>Totals</label>
+      <div class="totals" id="totals"></div>
+    </div>
+    <div class="card" id="varianceWrap">
+      <div id="varianceCard"><div class="lbl" id="varianceLbl"></div><div class="big" id="varianceBig"></div><div id="varianceSub"></div></div>
+      <ul class="flags" id="flags"></ul>
+    </div>
+    <div class="card">
+      <label>WhatsApp summary</label>
+      <div class="copyRow"><button id="copyBtn">Copy</button></div>
+      <div id="summaryBox"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+const SAMPLES = [
+  "Opened with R300 float. Sold 14 loaves bread at R22, 30 eggs R3.50 each, 6 x 2L Coke R32, airtime R150 total.\nPaid R120 for taxi to the wholesaler. Bought 2 crates of eggs R180 cash. Mrs Dube took 2 bread on credit.\nSipho paid back R60 he owed. R95 of the sales came in on card. Counted R715 in the till.",
+  "Ngivule ngo R200. Ngithengise izinkukhu ezi 9 ngo R110 each, amaqanda 2 trays R65 each.\nuThemba ukweleta inkukhu e 1. Ngikhokhe ugesi R150. Mama Zulu ukhokhe R110 ayeyikweleta.\nekugcineni imali e till R1 245.",
+  "Float $20. Ndatengesa matomatisi 12 buckets $3 each, 5 bundles of covo $1 each, 3 x 10kg potatoes $8.\n2 buckets went chikwereti kuna Mai Tendai. Ndakapa $5 kumukomana wekutakura. 2 bucket dzakabhadharwa ne\nEcoCash. Mari iri muhomwe $69."
+];
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const KIND_LABELS = {
+  sale: 'Sale', expense: 'Expense', stock_purchase: 'Stock bought',
+  credit_given: 'Credit given', credit_repaid: 'Credit repaid',
+  cash_in: 'Cash in', cash_out: 'Cash out'
+};
+
+function fmtMoney(cents, currency) {
+  if (cents == null || !isFinite(cents)) return '-';
+  const sym = currency === 'USD' ? '$' : 'R';
+  const neg = cents < 0 ? '-' : '';
+  const abs = Math.abs(Math.round(cents));
+  return neg + sym + Math.floor(abs / 100) + '.' + String(abs % 100).padStart(2, '0');
+}
+
+document.querySelectorAll('.samples button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const i = Number(btn.dataset.sample);
+    $('text').value = SAMPLES[i];
+    $('float').value = i === 0 ? '300' : i === 1 ? '200' : '20';
+    $('counted').value = i === 0 ? '715' : i === 1 ? '1245' : '69';
+    $('text').focus();
+  });
+});
+
+let mode = 'fast';
+document.querySelectorAll('#modeToggle button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    mode = btn.dataset.mode;
+    document.querySelectorAll('#modeToggle button').forEach(b => b.classList.toggle('active', b === btn));
+  });
+});
+
+async function cashUp() {
+  const text = $('text').value.trim();
+  const errBox = $('error');
+  errBox.style.display = 'none';
+  if (!text) { errBox.textContent = 'Type or paste your day first.'; errBox.style.display = 'block'; return; }
+  $('cashupBtn').disabled = true;
+  $('cashupBtn').textContent = 'Cashing up...';
+  $('latency').style.display = 'none';
+  const t0 = performance.now();
+  let meta = null;
+  try {
+    const body = { text, mode };
+    const f = $('float').value, c = $('counted').value;
+    if (f !== '') body.opening_float = Number(f);
+    if (c !== '') body.counted_cash = Number(c);
+    const res = await fetch('/api/cashup', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || data.detail || 'Request failed');
+    meta = data;
+    render(data);
+  } catch (e) {
+    errBox.textContent = e.message || 'Something went wrong.';
+    errBox.style.display = 'block';
+    $('result').style.display = 'none';
+  } finally {
+    $('cashupBtn').disabled = false;
+    $('cashupBtn').textContent = 'Cash up';
+    const secs = ((performance.now() - t0) / 1000).toFixed(1);
+    let badge = `answered in ${secs} s`;
+    if (meta && meta.model) {
+      badge += ` by ${String(meta.model).split('/').pop()}`;
+      const u = meta.usage || {};
+      const tokens = (u.prompt_tokens || 0) + (u.completion_tokens || 0);
+      if (tokens > 0) badge += `, ${tokens} tokens`;
+    }
+    $('latency').textContent = badge;
+    $('latency').style.display = 'inline-block';
+  }
+}
+
+$('cashupBtn').addEventListener('click', cashUp);
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); cashUp(); }
+});
+
+function render(d) {
+  const cur = d.currency || 'ZAR';
+  const m = c => fmtMoney(c, cur);
+
+  const tbody = $('linesBody');
+  tbody.innerHTML = '';
+  for (const line of d.lines || []) {
+    const tr = document.createElement('tr');
+    tr.innerHTML =
+      `<td><span class="chip ${esc(line.kind)}" title="${esc(line.source_text || '')}">${esc(KIND_LABELS[line.kind] || line.kind)}</span></td>` +
+      `<td>${esc(line.item && line.item !== line.kind ? line.item : (line.kind === 'credit_repaid' ? (line.who || 'old debt') : (line.item || '')))}</td>` +
+      `<td>${line.qty == null ? '' : esc(line.qty)}</td>` +
+      `<td>${line.unit_price_cents == null ? '' : m(line.unit_price_cents)}</td>` +
+      `<td><strong>${line.amount_cents == null ? '-' : m(line.amount_cents)}</strong></td>` +
+      `<td>${esc(line.method || '')}</td>` +
+      `<td>${esc(line.who || '')}</td>` +
+      `<td class="src" title="${esc(line.source_text || '')}">${esc(line.source_text || '')}</td>`;
+    tbody.appendChild(tr);
+  }
+  for (const split of d.payment_splits || []) {
+    const tr = document.createElement('tr');
+    tr.innerHTML =
+      `<td><span class="chip split" title="${esc(split.source_text || '')}">Split</span></td>` +
+      `<td>payment split</td>` +
+      `<td></td><td></td>` +
+      `<td><strong>${m(split.amount)}</strong></td>` +
+      `<td>${esc(split.method || '')}</td>` +
+      `<td></td>` +
+      `<td class="src" title="${esc(split.source_text || '')}">${esc(split.source_text || '')}</td>`;
+    tbody.appendChild(tr);
+  }
+
+  const totals = [
+    ['Total sales', m(d.total_sales)],
+    ['Expenses', m(d.total_expenses)],
+    ['Stock bought', m(d.total_stock_purchases)],
+    ['Credit given', m(d.total_credit_given)],
+    ['Credit repaid', m(d.total_credit_repaid)],
+    ['Expected cash', m(d.expected_cash)],
+    ['Counted cash', d.counted_cash == null ? '-' : m(d.counted_cash)]
+  ];
+  $('totals').innerHTML = totals.map(([k, v]) => `<div class="tcard"><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div></div>`).join('');
+
+  const vc = $('varianceCard');
+  vc.className = '';
+  if (d.variance == null) {
+    $('varianceLbl').textContent = 'Variance';
+    $('varianceBig').textContent = '-';
+    $('varianceSub').textContent = 'Counted cash not given';
+  } else if (Math.abs(d.variance) < 1) {
+    vc.classList.add('balanced');
+    $('varianceLbl').textContent = 'Balanced';
+    $('varianceBig').textContent = '0';
+    $('varianceSub').textContent = 'Till matches expected cash';
+  } else if (d.variance < 0) {
+    vc.classList.add('short');
+    $('varianceLbl').textContent = 'Short';
+    $('varianceBig').textContent = m(-d.variance);
+    $('varianceSub').textContent = 'Counted less than expected';
+  } else {
+    vc.classList.add('over');
+    $('varianceLbl').textContent = 'Over';
+    $('varianceBig').textContent = m(d.variance);
+    $('varianceSub').textContent = 'Counted more than expected';
+  }
+
+  $('flags').innerHTML = (d.flags || []).map(f => `<li>${esc(f)}</li>`).join('');
+  $('summaryBox').textContent = d.summary || '';
+  $('result').style.display = 'block';
+}
+
+$('copyBtn').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText($('summaryBox').textContent);
+    $('copyBtn').textContent = 'Copied';
+    setTimeout(() => { $('copyBtn').textContent = 'Copy'; }, 1500);
+  } catch {
+    const ta = document.createElement('textarea');
+    ta.value = $('summaryBox').textContent;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    ta.remove();
+    $('copyBtn').textContent = 'Copied';
+    setTimeout(() => { $('copyBtn').textContent = 'Copy'; }, 1500);
+  }
+});
+</script>
+</body>
+</html>
