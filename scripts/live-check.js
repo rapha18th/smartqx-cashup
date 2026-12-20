@@ -17,7 +17,7 @@ const SAMPLES = [
   },
   {
     name: 'chiShona market stall, Harare (USD)',
-    text: 'Float $20. Ndatengesa matomatisi 12 buckets $3 each, 5 bundles of covo $1 each, 3 x 10kg potatoes $8.\n2 buckets went chikwereti kuna Mai Tendai. Ndakapa $5 kumukomana wekutakura. 2 bucket dzakabhadharwa ne\nEcoCash. Mari iri muhomwe $69.',
+    text: 'Float $20. Ndatengesa matomatisi 10 buckets $3 each, 5 bundles of covo $1 each, 3 x 10kg potatoes $8.\n2 buckets went chikwereti kuna Mai Tendai. Ndakapa $5 kumukomana wekutakura. 2 bucket dzakabhadharwa ne\nEcoCash. Mari iri muhomwe $69.',
   },
 ];
 
