@@ -3,3 +3,5 @@ node_modules/
 *.log
 .claude/
 SPEC.md
+run-local.mjs
+DEMO_SCRIPT.md
